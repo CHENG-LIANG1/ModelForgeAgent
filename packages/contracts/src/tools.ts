@@ -1,11 +1,16 @@
 import { z } from "zod"
 
-import { SceneObjectSchema } from "./scene.js"
+import {
+  MaterialSchema,
+  SceneObjectSchema,
+  TransformSchema,
+} from "./scene.js"
 
 export const ToolErrorCodeSchema = z.enum([
   "INVALID_ARGUMENTS",
   "VERSION_CONFLICT",
   "OBJECT_ALREADY_EXISTS",
+  "OBJECT_NOT_FOUND",
   "INTERNAL_ERROR",
 ])
 
@@ -28,7 +33,43 @@ export const CreatePrimitiveToolCallSchema = z
   })
   .strict()
 
-export const ToolCallSchema = CreatePrimitiveToolCallSchema
+export const UpdateTransformArgumentsSchema = z
+  .object({
+    id: SceneObjectSchema.shape.id,
+    transform: TransformSchema,
+  })
+  .strict()
+
+export const UpdateTransformToolCallSchema = z
+  .object({
+    id: z.string().min(1).max(100),
+    name: z.literal("update_transform"),
+    expectedSceneVersion: z.number().int().nonnegative(),
+    arguments: UpdateTransformArgumentsSchema,
+  })
+  .strict()
+
+export const UpdateMaterialArgumentsSchema = z
+  .object({
+    id: SceneObjectSchema.shape.id,
+    material: MaterialSchema,
+  })
+  .strict()
+
+export const UpdateMaterialToolCallSchema = z
+  .object({
+    id: z.string().min(1).max(100),
+    name: z.literal("update_material"),
+    expectedSceneVersion: z.number().int().nonnegative(),
+    arguments: UpdateMaterialArgumentsSchema,
+  })
+  .strict()
+
+export const ToolCallSchema = z.discriminatedUnion("name", [
+  CreatePrimitiveToolCallSchema,
+  UpdateTransformToolCallSchema,
+  UpdateMaterialToolCallSchema,
+])
 
 export const ToolSuccessResultSchema = z
   .object({
@@ -61,6 +102,18 @@ export type CreatePrimitiveArguments = z.infer<
 >
 export type CreatePrimitiveToolCall = z.infer<
   typeof CreatePrimitiveToolCallSchema
+>
+export type UpdateTransformArguments = z.infer<
+  typeof UpdateTransformArgumentsSchema
+>
+export type UpdateTransformToolCall = z.infer<
+  typeof UpdateTransformToolCallSchema
+>
+export type UpdateMaterialArguments = z.infer<
+  typeof UpdateMaterialArgumentsSchema
+>
+export type UpdateMaterialToolCall = z.infer<
+  typeof UpdateMaterialToolCallSchema
 >
 export type ToolCall = z.infer<typeof ToolCallSchema>
 export type ToolSuccessResult = z.infer<typeof ToolSuccessResultSchema>

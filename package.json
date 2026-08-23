@@ -1,18 +1,21 @@
 {
   "name": "modelforge-agent",
   "version": "1.0.0",
-  "description": "",
+  "description": "A stateful AI agent that builds validated Three.js scenes through a real tool loop.",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build --workspace packages/contracts && npm run build --workspace apps/web && npm exec --workspace services/agent -- tsc --noEmit",
+    "test": "npm exec --workspace packages/contracts -- vitest run && npm exec --workspace services/agent -- vitest run",
+    "check": "npm run build && npm test && npm run lint --workspace apps/web"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "private": true,
   "workspaces": [
     "apps/*",
